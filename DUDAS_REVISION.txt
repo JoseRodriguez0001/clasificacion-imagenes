@@ -28,3 +28,15 @@ bicho_mineiro80_c13.jpg  | lesion | tinte rojizo difuso en el margen            
 bicho_mineiro88_c03.jpg  | lesion | tinte cafe difuso en el margen                     | Jose
 bicho_mineiro65_s02.jpg  | sana   | lesion pequena cerca del centro de un parche       | Jose
 bicho_mineiro89_s00.jpg  | sana   | lesion pequena cerca del centro de un parche       | Jose
+
+--- Hojas 158 a 206 ---
+bicho_mineiro166_c06.jpg | sana   | mancha blanca rosada, posible brillo o lesion seca | Jose
+bicho_mineiro171_c00.jpg | sana   | moteado cafe difuso en hoja oscura                 | Jose
+bicho_mineiro176_c02.jpg | sana   | moteado gris cafe difuso                           | Jose
+bicho_mineiro187_c07.jpg | sana   | tinte cafe anaranjado cerca del borde              | Jose
+bicho_mineiro192_c08.jpg | sana   | mancha cafe muy tenue                              | Jose
+bicho_mineiro202_c05.jpg | sana   | mancha palida tenue en hoja con brillo             | Jose
+bicho_mineiro202_c07.jpg | sana   | triangulo oscuro en el borde, posible pliegue      | Jose
+bicho_mineiro205_c00.jpg | sana   | zona palida moteada difusa                         | Jose
+bicho_mineiro206_c01.jpg | sana   | mancha palida punteada, posible brillo             | Jose
+bicho_mineiro201_c01.jpg | lesion | lesion en la orilla, centro es borde y fondo       | Jose
