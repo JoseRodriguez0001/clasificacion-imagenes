@@ -40,3 +40,20 @@ bicho_mineiro202_c07.jpg | sana   | triangulo oscuro en el borde, posible pliegu
 bicho_mineiro205_c00.jpg | sana   | zona palida moteada difusa                         | Jose
 bicho_mineiro206_c01.jpg | sana   | mancha palida punteada, posible brillo             | Jose
 bicho_mineiro201_c01.jpg | lesion | lesion en la orilla, centro es borde y fondo       | Jose
+
+--- Hojas 207 a 257 ---
+bicho_mineiro223_c00.jpg | sana   | tejido cafe difuso cerca del borde                 | Jose
+bicho_mineiro223_c01.jpg | sana   | zona cafe oscura en el margen, posible sombra      | Jose
+bicho_mineiro227_c01.jpg | sana   | mancha cafe tenue                                  | Jose
+bicho_mineiro240_c00.jpg | sana   | zona palida canela grande en el margen             | Jose
+bicho_mineiro246_c03.jpg | sana   | tinte cafe difuso en el margen                     | Jose
+bicho_mineiro247_c07.jpg | sana   | anillo palido tenue en hoja oscura                 | Jose
+bicho_mineiro247_c09.jpg | sana   | tinte cafe tenue en el margen                      | Jose
+bicho_mineiro254_c01.jpg | sana   | mancha amarilla alargada, posible mina temprana    | Jose
+bicho_mineiro227_c00.jpg | lesion | tinte cafe difuso                                  | Jose
+bicho_mineiro240_c01.jpg | lesion | tinte rojizo difuso en el margen                   | Jose
+bicho_mineiro242_c02.jpg | lesion | franja blanquecina rasgada en el borde             | Jose
+bicho_mineiro244_c11.jpg | lesion | tinte rojizo en el margen con brillo               | Jose
+bicho_mineiro244_c13.jpg | lesion | raya rojiza cerca del peciolo                      | Jose
+bicho_mineiro256_c00.jpg | lesion | banda oscura en el borde, posible pliegue          | Jose
+bicho_mineiro247_s02.jpg | sana   | raya canela delgada cerca del centro de un parche  | Jose
