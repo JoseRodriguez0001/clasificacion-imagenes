@@ -1,0 +1,11 @@
+RECORTES DUDOSOS (se dejan en su carpeta actual y se deciden en grupo al final)
+
+Formato: archivo | carpeta actual | por que hay duda | revisor
+
+--- Hojas 2 a 60 ---
+bicho_mineiro2_c11.jpg  | sana   | manchas cafe difusas, sin borde definido          | Jose
+bicho_mineiro60_c06.jpg | sana   | mancha canela muy desenfocada                      | Jose
+bicho_mineiro34_c02.jpg | lesion | borde roto y desenfocado, casi todo fondo          | Jose
+bicho_mineiro27_s00.jpg | sana   | lesion pequena algo descentrada en un parche       | Jose
+bicho_mineiro43_s02.jpg | sana   | lesion oscura pequena en la parte baja del centro  | Jose
+bicho_mineiro39_s04.jpg | sana   | rayas cafe difusas, posible amarillamiento         | Jose

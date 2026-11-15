@@ -22,6 +22,12 @@ REVISION DE LOS RECORTES (etiquetado manual)
    - El centro es borde, sombra, fondo, nervadura, peciolo o brillo y la lesion solo
      aparece en una esquina u orilla del recorte -> "sana".
    - Region grande que abarca varias lesiones unidas -> "lesion".
+   - Banda cafe o morada de tejido necrosado en el margen de la hoja -> "lesion"
+     (es tejido enfermo sobre la hoja). Solo el contorno de la hoja contra el
+     fondo, sin tejido cafe, es "sana".
+     Ejemplos: bicho_mineiro32_c00, 39_c03 y 43_c03.
+   - Si de verdad no se puede decidir, NO mover ni borrar: anotarlo en
+     DUDAS_REVISION.txt y se decide en grupo al final.
    Ejemplos: bicho_mineiro96_c04, 172_c03 y 54_c02 estan en "sana" pero son lesion;
    bicho_mineiro190_c02 y 31_c02 (borde de la hoja sobre fondo) si son "sana".
 
