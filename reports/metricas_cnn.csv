@@ -1,0 +1,2 @@
+modelo,accuracy,precision_lesion,recall_lesion,f1_lesion,f1_macro
+CNN,0.989,0.997,0.982,0.989,0.989

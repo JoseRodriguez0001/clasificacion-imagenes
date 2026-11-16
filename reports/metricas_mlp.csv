@@ -1,0 +1,2 @@
+modelo,accuracy,precision_lesion,recall_lesion,f1_lesion,f1_macro
+MLP,0.98,0.988,0.972,0.98,0.98

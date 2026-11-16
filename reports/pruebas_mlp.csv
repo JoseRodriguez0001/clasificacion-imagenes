@@ -1,0 +1,12 @@
+prueba,valor,accuracy_entrenamiento,accuracy_validacion,loss_entrenamiento,loss_validacion
+learning_rate,0.1,0.948,0.968,0.257,0.216
+learning_rate,0.01,0.985,0.974,0.079,0.122
+learning_rate,0.001,0.99,0.974,0.048,0.128
+optimizador,SGD,0.942,0.956,0.243,0.202
+optimizador,RMSprop,0.993,0.971,0.046,0.136
+optimizador,Adam,0.99,0.974,0.048,0.128
+activacion,relu,0.99,0.974,0.048,0.128
+activacion,tanh,0.99,0.971,0.055,0.11
+activacion,sigmoid,0.973,0.968,0.081,0.086
+regularizacion,sin,1.0,0.976,0.003,0.108
+regularizacion,con,0.99,0.974,0.048,0.128

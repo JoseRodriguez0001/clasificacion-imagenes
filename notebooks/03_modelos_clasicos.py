@@ -5,7 +5,10 @@ Parte 3: Machine Learning clasico (SVM, KNN, Arbol de decision, Regresion logist
 Universidad del Magdalena - UNIMAG
 
 Integrantes:
-- (completar)
+- Robert Eloy Gonzalez Cabarcas
+- Laura Sofia Perez Hernandez
+- Jose Alejandro Rodriguez Rincones
+- Esteban Camilo Puello Diaz
 
 Cada modelo se entrena y se evalua por separado (sin ensambles).
 Los hiperparametros se eligen con validacion cruzada por hoja sobre el conjunto de entrenamiento.
