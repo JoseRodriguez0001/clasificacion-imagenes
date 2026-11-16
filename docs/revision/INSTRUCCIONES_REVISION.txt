@@ -1,8 +1,8 @@
 REVISION DE LOS RECORTES (etiquetado manual)
 
-1. Descomprimir recortes.zip en esta misma carpeta (Proyecto_Final). Debe quedar:
-   Proyecto_Final\recortes\lesion
-   Proyecto_Final\recortes\sana
+1. Los recortes ya estan en el repositorio (hacer git pull antes de empezar):
+   data\interim\recortes\lesion
+   data\interim\recortes\sana
 
 2. Abrir cada carpeta en el Explorador de Windows con Vista > Iconos grandes.
 
@@ -27,7 +27,7 @@ REVISION DE LOS RECORTES (etiquetado manual)
      fondo, sin tejido cafe, es "sana".
      Ejemplos: bicho_mineiro32_c00, 39_c03 y 43_c03.
    - Si de verdad no se puede decidir, NO mover ni borrar: anotarlo en
-     DUDAS_REVISION.txt y se decide en grupo al final.
+     docs\revision\DUDAS_REVISION.txt y se decide en grupo al final.
    Ejemplos: bicho_mineiro96_c04, 172_c03 y 54_c02 estan en "sana" pero son lesion;
    bicho_mineiro190_c02 y 31_c02 (borde de la hoja sobre fondo) si son "sana".
 
@@ -36,8 +36,9 @@ REVISION DE LOS RECORTES (etiquetado manual)
    Los archivos _c son regiones candidatas (revisar con cuidado);
    los archivos _s son parches de tejido sano (basta una pasada rapida).
 
-5. Al terminar, correr 02_construir_dataframe.py (o el .ipynb). Ese archivo lee las
+5. Al terminar, correr notebooks\02_construir_dataframe.ipynb. Ese notebook lee las
    carpetas, toma la carpeta como etiqueta final, cuenta cuantos recortes se corrigieron
-   y genera dataset_regiones.csv con X, Y, One-Hot y la division train/test por hoja.
+   y genera data\processed\dataset_regiones.csv con X, Y, One-Hot y la division
+   train/test por hoja.
 
 Importante: no cambiar el nombre de los archivos.

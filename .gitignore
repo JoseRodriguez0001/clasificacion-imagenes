@@ -1,11 +1,9 @@
 # Entorno virtual: cada integrante lo crea con requirements.txt
 .venv/
 
-# Redundante: los recortes ya estan descomprimidos en recortes/
-recortes.zip
-
-# Fotos originales del dataset (473 MB, se descargan aparte)
-Disease and pest in coffee leaves/
+# Datos originales (fotos del dataset, 473 MB) y respaldos: no se suben
+data/raw/*
+!data/raw/.gitkeep
 
 # Archivos temporales de Python y Jupyter
 __pycache__/
