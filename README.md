@@ -16,11 +16,17 @@ en **lesion** (dano del minador, *bicho mineiro*) o **sana**, con caracteristica
 │   ├── 01_extraccion_regiones.ipynb   Segmentacion de la hoja, regiones candidatas y caracteristicas
 │   ├── 02_construir_dataframe.ipynb   Etiquetas revisadas, balanceo, X/Y y division train/test
 │   ├── 03_modelos_clasicos.ipynb      SVM, KNN, Arbol y Regresion logistica (por separado, sin ensambles)
-│   └── 03_modelos_clasicos.py         Mismo codigo del notebook 03 como script (celdas "# %%")
-├── models/           modelo_svm / modelo_knn / modelo_arbol / modelo_logistica .joblib (los genera el 03)
+│   ├── 04_mlp.ipynb                   MLP con las 16 caracteristicas
+│   ├── 05_cnn.ipynb                   CNN con los recortes de 64x64
+│   └── 0X_*.py                        Mismo codigo de cada notebook como script (celdas "# %%")
+├── src/
+│   ├── procesamiento.py               Funciones de OpenCV del notebook 01 (mismo procesamiento que en entrenamiento)
+│   └── inferencia.py                  Script de prueba del profesor
+├── models/           4 modelos clasicos .joblib, escalador_mlp.joblib, modelo_mlp.keras y modelo_cnn.keras
 ├── reports/
-│   ├── metricas_clasicos.csv          Tabla comparativa del conjunto de prueba
-│   └── figuras/                       Matrices de confusion, comparacion e importancia de caracteristicas
+│   ├── metricas_*.csv / pruebas_*.csv Metricas del conjunto de prueba y pruebas de hiperparametros
+│   ├── figuras/                       Matrices de confusion, curvas, pruebas y comparaciones
+│   └── inferencia/                    Figuras que guarda el script de inferencia
 ├── docs/
 │   ├── proyecto/     Plan oficial y resumen del grupo
 │   ├── profesor/     Notas de los videos y codigo de clase reconstruido (MLP y CNN)
@@ -28,10 +34,29 @@ en **lesion** (dano del minador, *bicho mineiro*) o **sana**, con caracteristica
 └── requirements.txt
 ```
 
-Orden de ejecucion: 02 → 03 (el 01 solo si se rehacen los recortes, ver "Datos").
+Orden de ejecucion: 02 → 03 → 04 → 05 (el 01 solo si se rehacen los recortes, ver "Datos").
 
-Pendiente: notebook 04 (MLP y CNN, modelos `.keras`), `src/` (script de inferencia para el
-profesor) e informe y presentacion en `reports/`.
+Pendiente: tabla comparativa de los 6 modelos, informe y presentacion.
+
+## Prueba del profesor (inferencia)
+
+Con el `.venv` activo, desde la carpeta del proyecto:
+
+```bash
+python src/inferencia.py ruta/de/la/imagen.jpg
+```
+
+El script carga los 6 modelos guardados, procesa la imagen con OpenCV **igual que en el
+entrenamiento** (segmenta la hoja, busca las regiones de tejido no verde y saca de cada una las
+16 caracteristicas y el recorte de 64x64) y clasifica cada region con los 6 modelos **por
+separado** (sin votacion, el proyecto no permite ensambles). Imprime la clase de cada region
+(con la confianza en el MLP y la CNN) y muestra una figura con un panel por modelo: recuadro rojo
+= lesion, verde = sana y contorno azul = hoja detectada. La figura se guarda en `reports/inferencia/`.
+
+Limitaciones: los modelos se entrenaron con fotos de **una sola hoja sobre un fondo claro y
+uniforme**; con fondos complejos la segmentacion puede fallar. Solo se clasifican las regiones
+que encuentra OpenCV, por eso la metrica que mejor describe esta prueba es la de "solo
+candidatas" (ver la seccion de resultados).
 
 ## Resultados de los modelos clasicos
 
