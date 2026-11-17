@@ -18,6 +18,7 @@ en **lesion** (dano del minador, *bicho mineiro*) o **sana**, con caracteristica
 │   ├── 03_modelos_clasicos.ipynb      SVM, KNN, Arbol y Regresion logistica (por separado, sin ensambles)
 │   ├── 04_mlp.ipynb                   MLP con las 16 caracteristicas
 │   ├── 05_cnn.ipynb                   CNN con los recortes de 64x64
+│   ├── 06_comparacion.ipynb           Tabla comparativa de los 6 modelos (lee los CSV de reports/)
 │   └── 0X_*.py                        Mismo codigo de cada notebook como script (celdas "# %%")
 ├── src/
 │   ├── procesamiento.py               Funciones de OpenCV del notebook 01 (mismo procesamiento que en entrenamiento)
@@ -34,9 +35,9 @@ en **lesion** (dano del minador, *bicho mineiro*) o **sana**, con caracteristica
 └── requirements.txt
 ```
 
-Orden de ejecucion: 02 → 03 → 04 → 05 (el 01 solo si se rehacen los recortes, ver "Datos").
+Orden de ejecucion: 02 → 03 → 04 → 05 → 06 (el 01 solo si se rehacen los recortes, ver "Datos").
 
-Pendiente: tabla comparativa de los 6 modelos, informe y presentacion.
+Pendiente: informe y presentacion.
 
 ## Prueba del profesor (inferencia)
 
