@@ -10,26 +10,21 @@ Integrantes:
 - Jose Alejandro Rodriguez Rincones
 - Esteban Camilo Puello Diaz
 
-Funciones copiadas SIN CAMBIOS del notebook 01_extraccion_regiones.ipynb (salvo la lectura del
-archivo en cargar_imagen, ver el comentario de esa funcion).
-Una imagen nueva se tiene que procesar exactamente igual que las imagenes de entrenamiento:
-si cambia un umbral o el tamano de trabajo, los modelos reciben numeros distintos a los que
-aprendieron y se equivocan sin dar ningun error.
-Si se modifica algo aqui, hay que modificarlo tambien en el notebook 01 (y rehacer todo).
+Mismas funciones del notebook 01. Si se cambia algo aqui hay que cambiarlo tambien alla.
 """
 
 # %% Librerias
 import numpy as np
 import cv2
 
-# %% Parametros (los mismos del notebook 01)
+# %% Parametros
 LADO_MAX = 1024        # lado mayor de trabajo en pixeles
 TAM_RECORTE = 64       # tamano final de cada recorte
 AREA_MINIMA = 150      # area minima de una region candidata
 UMBRAL_A = 126         # canal a* de Lab: por encima ya no es verde
 UMBRAL_S = 40          # saturacion minima para no tomar brillos ni fondo
 
-# %% Nombres de las caracteristicas (mismo orden con el que se entrenaron los modelos)
+# %% Nombres de las caracteristicas
 NOMBRES_X = ["lado_px", "area_mancha", "perimetro", "circularidad", "solidez",
              "relacion_aspecto", "proporcion_mancha",
              "media_h", "media_s", "media_v", "desv_v",
@@ -37,9 +32,7 @@ NOMBRES_X = ["lado_px", "area_mancha", "perimetro", "circularidad", "solidez",
 
 
 # %% Funcion para cargar y redimensionar
-# unico cambio respecto al notebook 01: alli se lee con cv2.imread(ruta), que en Windows no abre
-# rutas con tildes o enes (por ejemplo "Imágenes"). np.fromfile + cv2.imdecode leen el mismo
-# archivo con el mismo decodificador, asi que la imagen queda identica
+# cv2.imread no abre rutas con tildes en Windows, por eso se usa imdecode
 def leer_imagen(ruta):
     datos = np.fromfile(ruta, np.uint8)
     return cv2.imdecode(datos, cv2.IMREAD_COLOR)
@@ -138,7 +131,6 @@ def caja_cuadrada(contorno):
 
 
 # %% Caracteristicas de una region
-# se calculan sobre el recorte para que sean iguales en entrenamiento y en la prueba del profesor
 def caracteristicas(recorte, lado):
     hsv = cv2.cvtColor(recorte, cv2.COLOR_BGR2HSV)
     lab = cv2.cvtColor(recorte, cv2.COLOR_BGR2LAB)
@@ -185,9 +177,7 @@ def caracteristicas(recorte, lado):
 
 
 # %% Recorte para la CNN
-# igual que los recortes con los que se entreno la CNN: el notebook 01 los reduce a 64x64
-# y los guarda en JPG (la compresion cambia un poco los pixeles), y el notebook 05 los lee,
-# los pasa de BGR a RGB y los divide por 255
+# se pasa por JPG porque los recortes de entrenamiento se guardaron asi
 def recorte_cnn(recorte):
     pequeno = cv2.resize(recorte, (TAM_RECORTE, TAM_RECORTE), interpolation=cv2.INTER_AREA)
     _, archivo_jpg = cv2.imencode(".jpg", pequeno)
@@ -197,12 +187,8 @@ def recorte_cnn(recorte):
 
 
 # %% Procesar una imagen completa
-# mismos pasos que la celda "Procesar todo el dataset" del notebook 01, solo para las regiones
-# candidatas (en una foto nueva no hay parches de tejido sano: se clasifica lo que encuentra OpenCV)
 def procesar_imagen(ruta):
-    # GrabCut arranca sus modelos de color con k-means, que usa el generador aleatorio de OpenCV:
-    # la misma foto puede dar una segmentacion algo distinta segun cuantas veces se haya llamado
-    # antes. Con la semilla fija cada foto se procesa siempre igual (0 = estado inicial de OpenCV)
+    # semilla fija para que GrabCut de siempre el mismo resultado
     cv2.setRNGSeed(0)
     img, escala = cargar_imagen(ruta)
     hoja, contorno_hoja = segmentar_hoja(img)

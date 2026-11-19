@@ -1,7 +1,7 @@
 """
 Curso: Inteligencia Artificial - IA
 Tema: Proyecto Final - Deteccion de regiones enfermas en hojas de cafe
-Parte 6: Script de inferencia (prueba del profesor)
+Parte 7: Script de inferencia
 Universidad del Magdalena - UNIMAG
 
 Integrantes:
@@ -10,23 +10,14 @@ Integrantes:
 - Jose Alejandro Rodriguez Rincones
 - Esteban Camilo Puello Diaz
 
-Uso (desde la carpeta del proyecto, con el .venv activo):
-    python src/inferencia.py ruta/de/la/imagen.jpg
-
-Pasos:
-1. Carga los 6 modelos guardados (4 .joblib, MLP y CNN .keras) y el escalador del MLP.
-2. Procesa la imagen con OpenCV igual que en el entrenamiento (src/procesamiento.py):
-   segmenta la hoja, busca las regiones candidatas (tejido no verde) y de cada una saca
-   las 16 caracteristicas y el recorte de 64x64.
-3. Clasifica cada region con los 6 modelos POR SEPARADO (sin votacion: el proyecto no
-   permite ensambles) y muestra la clase de cada region y su recuadro en la imagen.
+Uso: python src/inferencia.py ruta/de/la/imagen.jpg
 """
 
 # %% Librerias
 import os
 import sys
 
-# oculta los mensajes internos de TensorFlow para que la salida se lea mejor
+# ocultar mensajes de TensorFlow
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
 import numpy as np
@@ -39,21 +30,19 @@ import keras
 from procesamiento import NOMBRES_X, leer_imagen, procesar_imagen
 
 # %% Rutas
-# relativas a este archivo, asi el script funciona desde cualquier carpeta
 RUTA_SRC = os.path.dirname(os.path.abspath(__file__))
 RUTA_PROYECTO = os.path.dirname(RUTA_SRC)
 RUTA_MODELOS = os.path.join(RUTA_PROYECTO, "models")
 RUTA_SALIDA = os.path.join(RUTA_PROYECTO, "reports", "inferencia")
 
 # %% Nombres de las clases
-# mismo orden que en el entrenamiento: 0 = lesion, 1 = sana
+# 0 = lesion, 1 = sana
 class_names = ["lesion", "sana"]
 
-# colores de los recuadros en BGR (OpenCV): rojo = lesion, verde = sana
+# colores en BGR: rojo = lesion, verde = sana
 COLORES = {"lesion": (0, 0, 255), "sana": (0, 170, 0)}
 COLOR_HOJA = (255, 0, 0)
 
-# modelos clasicos: nombre para mostrar y nombre del archivo
 MODELOS_CLASICOS = [("SVM", "svm"),
                     ("KNN", "knn"),
                     ("Arbol de decision", "arbol"),
@@ -72,21 +61,20 @@ def cargar_modelos():
 
 
 # %% Clasificar las regiones con cada modelo
-# devuelve {modelo: (predicciones, confianza)}; la confianza solo existe en las redes (softmax)
 def clasificar(regiones, clasicos, escalador, mlp, cnn):
     resultados = {}
 
-    # modelos clasicos: las 16 caracteristicas tal cual (el escalador va dentro del Pipeline)
+    # modelos clasicos (el escalador va dentro del Pipeline)
     x = pd.DataFrame([r["caracteristicas"] for r in regiones])[NOMBRES_X]
     for nombre, modelo in clasicos.items():
         resultados[nombre] = (modelo.predict(x).astype(int), None)
 
-    # MLP: las mismas 16 caracteristicas, normalizadas con el escalador del notebook 04
+    # MLP
     x_mlp = escalador.transform(x.values.astype("float32"))
     probs = mlp.predict(x_mlp, verbose=0)
     resultados["MLP"] = (np.argmax(probs, axis=1), probs.max(axis=1))
 
-    # CNN: los recortes de 64x64 en RGB divididos por 255
+    # CNN
     x_cnn = np.array([r["recorte_cnn"] for r in regiones])
     probs = cnn.predict(x_cnn, verbose=0)
     resultados["CNN"] = (np.argmax(probs, axis=1), probs.max(axis=1))
@@ -119,7 +107,7 @@ def dibujar(img, contorno_hoja, regiones, preds):
         x, y, w, h = region["caja"]
         color = COLORES[class_names[int(preds[i])]]
         cv2.rectangle(salida, (x, y), (x + w, y + h), color, 3)
-        # numero de la region encima del recuadro (debajo si no cabe)
+        # numero de la region
         y_texto = y - 6 if y > 25 else y + h + 22
         cv2.putText(salida, str(i + 1), (x, y_texto), cv2.FONT_HERSHEY_SIMPLEX,
                     0.8, color, 2)
@@ -128,7 +116,6 @@ def dibujar(img, contorno_hoja, regiones, preds):
 
 # %% Figura con un panel por modelo
 def graficar(img, contorno_hoja, regiones, resultados, nombre_imagen):
-    # foto horizontal o vertical: se ajusta el tamano para que cada panel se vea grande
     alto, ancho = img.shape[:2]
     plt.figure(figsize=(18, 9) if ancho >= alto else (15, 16))
     for k, (nombre, (preds, _)) in enumerate(resultados.items()):
@@ -139,7 +126,6 @@ def graficar(img, contorno_hoja, regiones, resultados, nombre_imagen):
         plt.axis("off")
     plt.suptitle(f"{nombre_imagen}  (rojo = lesion, verde = sana, azul = hoja detectada)",
                  fontsize=18)
-    # deja espacio arriba para el titulo general
     plt.tight_layout(rect=(0, 0, 1, 0.96))
 
     os.makedirs(RUTA_SALIDA, exist_ok=True)
@@ -157,7 +143,7 @@ def main():
     ruta = sys.argv[1]
     nombre_imagen = os.path.basename(ruta)
 
-    # validar la imagen antes de cargar los modelos
+    # validar la imagen
     if not os.path.isfile(ruta):
         print("No existe el archivo: ", ruta)
         sys.exit(1)
@@ -172,12 +158,10 @@ def main():
     try:
         img, contorno_hoja, regiones = procesar_imagen(ruta)
     except (ValueError, cv2.error):
-        # segmentar_hoja falla si no encuentra ningun objeto distinto del fondo
         print("No se encontro una hoja en la imagen. Los modelos se entrenaron con fotos de una")
         print("hoja sobre un fondo claro y uniforme.")
         sys.exit(1)
 
-    # las coordenadas de las regiones son de la imagen de trabajo (lado mayor de 1024 px)
     print("Hoja detectada (contorno azul). Imagen de trabajo:", img.shape[1], "x", img.shape[0], "px")
     print("Regiones candidatas (tejido no verde): ", len(regiones))
     if len(regiones) == 0:

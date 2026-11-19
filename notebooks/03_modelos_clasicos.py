@@ -10,8 +10,7 @@ Integrantes:
 - Jose Alejandro Rodriguez Rincones
 - Esteban Camilo Puello Diaz
 
-Cada modelo se entrena y se evalua por separado (sin ensambles).
-Los hiperparametros se eligen con validacion cruzada por hoja sobre el conjunto de entrenamiento.
+Cada modelo se entrena por separado, sin ensambles.
 """
 
 # %% Librerias
@@ -50,10 +49,10 @@ NOMBRES_X = ["lado_px", "area_mancha", "perimetro", "circularidad", "solidez",
              "media_h", "media_s", "media_v", "desv_v",
              "media_a", "media_b", "desv_a", "contraste", "densidad_bordes"]
 
-# lesion = 0, sana = 1 (LabelEncoder del notebook 02)
+# lesion = 0, sana = 1
 class_names = ["lesion", "sana"]
 
-# %% Entrenamiento y prueba (division por hoja hecha en el notebook 02)
+# %% Entrenamiento y prueba
 train = df[df["conjunto"] == "train"]
 test = df[df["conjunto"] == "test"]
 
@@ -70,7 +69,7 @@ print("Hojas en entrenamiento: ", grupos_train.nunique())
 print("Hojas en testeo: ", test["hoja"].nunique())
 
 # %% Validacion cruzada por hoja
-# 5 grupos de hojas: una hoja nunca queda en entrenamiento y validacion a la vez
+# 5 grupos por hoja
 validacion = GroupKFold(n_splits=5)
 
 # %% Funciones de apoyo
@@ -123,7 +122,7 @@ def evaluar(nombre, modelo, f1_cv, archivo):
     print("Guardado: ", f"modelo_{archivo}.joblib")
 
 # %% Modelo 1: SVM
-# kernel RBF; C controla que tanto castiga los errores y gamma el alcance de cada punto
+# kernel RBF
 svm = Pipeline([
     ("escalar", StandardScaler()),
     ("svm", SVC(kernel="rbf", random_state=1))
@@ -136,7 +135,7 @@ mejor_svm, f1_svm = entrenar("SVM", svm, parametros_svm)
 evaluar("SVM", mejor_svm, f1_svm, "svm")
 
 # %% Modelo 2: KNN
-# k vecinos; el escalado es obligatorio porque usa distancias
+# KNN usa distancias, por eso se escala
 knn = Pipeline([
     ("escalar", StandardScaler()),
     ("knn", KNeighborsClassifier())
@@ -149,7 +148,7 @@ mejor_knn, f1_knn = entrenar("KNN", knn, parametros_knn)
 evaluar("KNN", mejor_knn, f1_knn, "knn")
 
 # %% Modelo 3: Arbol de decision
-# max_depth y min_samples_leaf limitan el crecimiento para no memorizar
+# limitar el arbol para que no memorice
 arbol = DecisionTreeClassifier(random_state=1)
 parametros_arbol = {
     "max_depth": [3, 5, 7, 10, None],
@@ -160,7 +159,7 @@ mejor_arbol, f1_arbol = entrenar("Arbol de decision", arbol, parametros_arbol)
 evaluar("Arbol de decision", mejor_arbol, f1_arbol, "arbol")
 
 # %% Modelo 4: Regresion logistica
-# C es el inverso de la regularizacion L2: C pequeno = mas regularizacion
+# C pequeno = mas regularizacion
 logistica = Pipeline([
     ("escalar", StandardScaler()),
     ("logistica", LogisticRegression(max_iter=2000))
@@ -177,7 +176,7 @@ tabla.to_csv(os.path.join(RUTA_REPORTES, "metricas_clasicos.csv"), index=False)
 print(tabla.to_string(index=False))
 
 # %% Prueba mas exigente: solo regiones candidatas
-# los parches de tejido verde (_s) son faciles; aqui solo se evaluan las manchas que encontro OpenCV (_c)
+# solo las manchas que encontro OpenCV (_c), sin los parches verdes
 candidatas = test["archivo"].str.contains("_c")
 print("Regiones candidatas en prueba: ", candidatas.sum())
 print(test[candidatas]["etiqueta"].value_counts())
@@ -219,7 +218,6 @@ plt.savefig(os.path.join(RUTA_FIGURAS, "importancia_arbol.png"), dpi=120, bbox_i
 plt.show()
 
 # %% Prueba de carga de los modelos guardados
-# asi los usara el script de inferencia
 for archivo in ["svm", "knn", "arbol", "logistica"]:
     modelo = joblib.load(os.path.join(RUTA_MODELOS, f"modelo_{archivo}.joblib"))
     pred = modelo.predict(x_test.iloc[:5])

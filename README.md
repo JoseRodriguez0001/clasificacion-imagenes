@@ -29,15 +29,14 @@ en **lesion** (dano del minador, *bicho mineiro*) o **sana**, con caracteristica
 │   ├── figuras/                       Matrices de confusion, curvas, pruebas y comparaciones
 │   └── inferencia/                    Figuras que guarda el script de inferencia
 ├── docs/
-│   ├── proyecto/     Plan oficial y resumen del grupo
-│   ├── profesor/     Notas de los videos y codigo de clase reconstruido (MLP y CNN)
+│   ├── proyecto/     Plan oficial del proyecto
 │   └── revision/     Instrucciones y dudas del etiquetado manual
+├── ejemplos/         3 fotos del conjunto de prueba para probar el script de inferencia
+├── entrega_final/    Informe (Word), presentacion (PowerPoint) y guion de la exposicion
 └── requirements.txt
 ```
 
 Orden de ejecucion: 02 → 03 → 04 → 05 → 06 (el 01 solo si se rehacen los recortes, ver "Datos").
-
-Pendiente: informe y presentacion.
 
 ## Prueba del profesor (inferencia)
 
@@ -45,6 +44,15 @@ Con el `.venv` activo, desde la carpeta del proyecto:
 
 ```bash
 python src/inferencia.py ruta/de/la/imagen.jpg
+```
+
+Para probarlo de inmediato con las fotos de `ejemplos/` (son hojas del conjunto de prueba: ninguna
+region de esas hojas se uso para entrenar):
+
+```bash
+python src/inferencia.py ejemplos/bicho_mineiro203.jpg
+python src/inferencia.py ejemplos/bicho_mineiro4.jpg
+python src/inferencia.py ejemplos/bicho_mineiro152.jpg
 ```
 
 El script carga los 6 modelos guardados, procesa la imagen con OpenCV **igual que en el
@@ -59,9 +67,22 @@ uniforme**; con fondos complejos la segmentacion puede fallar. Solo se clasifica
 que encuentra OpenCV, por eso la metrica que mejor describe esta prueba es la de "solo
 candidatas" (ver la seccion de resultados).
 
-## Resultados de los modelos clasicos
+## Resultados de los 6 modelos
 
 Conjunto de prueba: 652 regiones de 59 hojas que no se usaron para entrenar (326 lesion, 326 sana).
+Tabla completa en `reports/comparacion_modelos.csv` (notebook 06).
+
+| Puesto | Modelo | Entrada | Accuracy | Precision lesion | Recall lesion | F1 macro | F1 macro candidatas |
+|---|---|---|---|---|---|---|---|
+| 1 | CNN | recorte 64x64 | 0.989 | 0.997 | 0.982 | 0.989 | 0.939 |
+| 2 | SVM | 16 caracteristicas | 0.983 | 0.988 | 0.979 | 0.983 | 0.912 |
+| 3 | MLP | 16 caracteristicas | 0.980 | 0.988 | 0.972 | 0.980 | 0.897 |
+| 4 | KNN | 16 caracteristicas | 0.979 | 0.988 | 0.969 | 0.979 | 0.890 |
+| 5 | Arbol de decision | 16 caracteristicas | 0.972 | 0.981 | 0.963 | 0.972 | 0.856 |
+| 6 | Regresion logistica | 16 caracteristicas | 0.966 | 0.972 | 0.960 | 0.966 | 0.850 |
+
+### Detalle de los modelos clasicos
+
 Hiperparametros elegidos con validacion cruzada de 5 grupos por hoja (`GroupKFold`).
 
 | Modelo | Mejores parametros | Accuracy | Precision lesion | Recall lesion | F1 macro |
@@ -105,8 +126,11 @@ a su propia carpeta (`../data/...`).
 
 ## Datos
 
-Dataset: *Disease and pest in coffee leaves* (196 fotos de hojas con bicho mineiro). Para volver a
-correr el notebook 01, copiar la carpeta `Hoja` del ZIP original en `data/raw/Hoja`.
+Dataset: *Disease and pest in coffee leaves* (Kaggle:
+https://www.kaggle.com/datasets/alvarole/coffee-leaves-disease), publicado por los autores de
+Carneiro, Silva y Faulin (2021), *Artificial intelligence for detection and quantification of rust
+and leaf miner in coffee crop* (arXiv:2103.11241). Se uso la carpeta `Hoja`: 196 fotos de 4000 x 2250
+px con bicho mineiro. Para volver a correr el notebook 01, copiar esa carpeta en `data/raw/Hoja`.
 
 **No volver a correr el notebook 01 sobre `data/interim`:** sobrescribe los recortes que ya se
 revisaron a mano. Las etiquetas finales son las carpetas de `data/interim/recortes`, corregidas

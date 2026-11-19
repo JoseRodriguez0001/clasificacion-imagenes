@@ -10,9 +10,8 @@ Integrantes:
 - Jose Alejandro Rodriguez Rincones
 - Esteban Camilo Puello Diaz
 
-El MLP recibe las mismas 16 caracteristicas que los modelos clasicos.
-Se parte del MLP de clase (MNIST) y se le agregan BatchNormalization, Dropout,
-regularizacion L2 y EarlyStopping. Y va en One-Hot, por eso la perdida es categorical_crossentropy.
+Entrada: las mismas 16 caracteristicas de los modelos clasicos.
+Base: MLP de la clase (MNIST) con BatchNormalization, Dropout, L2 y EarlyStopping.
 """
 
 # %% Librerias
@@ -49,11 +48,10 @@ NOMBRES_X = ["lado_px", "area_mancha", "perimetro", "circularidad", "solidez",
              "media_a", "media_b", "desv_a", "contraste", "densidad_bordes"]
 
 # %% Nombres de las clases
-# mismo orden del One-Hot del notebook 02: columna 0 = lesion, columna 1 = sana
+# columna 0 = lesion, columna 1 = sana
 class_names = ["lesion", "sana"]
 
 # %% Datos de entrenamiento y de testeo
-# la division por hoja viene del notebook 02
 train = df[df["conjunto"] == "train"].reset_index(drop=True)
 test = df[df["conjunto"] == "test"].reset_index(drop=True)
 
@@ -65,8 +63,7 @@ y_train = train[["Y_lesion", "Y_sana"]].values.astype("float32")
 y_test = test[["Y_lesion", "Y_sana"]].values.astype("float32")
 
 # %% Datos de validacion
-# en clase se valida con los datos de testeo; aqui se aparta el 20 % de las hojas de entrenamiento
-# para que el testeo solo se use en la evaluacion final, igual que en los modelos clasicos
+# 20 % de las hojas de entrenamiento para validar, el testeo queda para el final
 division = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=1)
 idx_train, idx_val = next(division.split(x_train, groups=train["hoja"]))
 
@@ -76,14 +73,13 @@ x_train = x_train[idx_train]
 y_train = y_train[idx_train]
 
 # %% Normalizar
-# en las imagenes se divide por 255; aqui cada caracteristica tiene su propia escala,
-# por eso se lleva cada columna a media 0 y desviacion 1 (se ajusta solo con entrenamiento)
+# cada columna a media 0 y desviacion 1 (ajustado solo con entrenamiento)
 escalador = StandardScaler()
 x_train = escalador.fit_transform(x_train)
 x_val = escalador.transform(x_val)
 x_test = escalador.transform(x_test)
 
-# el script de inferencia necesita el mismo escalador
+# se guarda para el script de inferencia
 joblib.dump(escalador, os.path.join(RUTA_MODELOS, "escalador_mlp.joblib"))
 
 # %% Observar las dimensiones
@@ -117,7 +113,7 @@ def crear_modelo(activacion="relu"):
         ])
     return model
 
-# el mismo MLP sin regularizacion (como el de la clase 2) para comparar
+# MLP sin regularizacion para comparar
 def crear_modelo_simple():
     model = keras.Sequential([
         keras.Input(shape=(16,)),
@@ -128,7 +124,7 @@ def crear_modelo_simple():
     return model
 
 # %% Funciones para las pruebas de hiperparametros
-# cada prueba cambia una sola cosa y se mide con los datos de validacion
+# cada prueba cambia una sola cosa
 pruebas = []
 
 def probar(grupo, nombre, model, optimizador):
@@ -183,7 +179,6 @@ def graficar_pruebas(titulo, historias, archivo):
     plt.show()
 
 # %% Prueba 1: tasa de aprendizaje
-# como en la clase 5: con una tasa muy alta el modelo no aprende bien
 historias = {}
 for lr in [0.1, 0.01, 0.001]:
     keras.utils.set_random_seed(1)
@@ -216,9 +211,7 @@ keras.utils.set_random_seed(1)
 h_con = probar("regularizacion", "con", crear_modelo(),
                keras.optimizers.Adam(learning_rate=0.001))
 
-# sobreajuste: el loss de entrenamiento sigue bajando y el de validacion se estanca o sube
-# (con L2 el loss incluye la penalizacion de los pesos, por eso su valor es mas alto;
-# lo que se compara es la forma de las curvas)
+# con L2 el loss sale mas alto, lo que importa es la forma de las curvas
 plt.figure(figsize=(14, 6))
 for i, (titulo, history) in enumerate([("Sin regularizacion", h_sin),
                                        ("Con BatchNormalization, Dropout y L2", h_con)]):
@@ -240,7 +233,7 @@ tabla_pruebas.to_csv(os.path.join(RUTA_REPORTES, "pruebas_mlp.csv"), index=False
 print(tabla_pruebas.to_string(index=False))
 
 # %% Modelo final
-# activacion relu, Adam con learning_rate = 0.001, BatchNormalization, Dropout y L2
+# relu, Adam 0.001, BatchNormalization, Dropout y L2
 keras.utils.set_random_seed(1)
 model = crear_modelo("relu")
 
@@ -310,7 +303,7 @@ probs = model.predict(x_test[:imagenes], verbose=0)
 preds = np.argmax(probs, axis=1)
 confianza = probs.max(axis=1)
 
-# Y esta en One-Hot: la clase real es la columna con el 1
+# clase real desde el One-Hot
 reales = np.argmax(y_test[:imagenes], axis=1)
 
 for real, pred, conf in zip(reales, preds, confianza):
@@ -346,7 +339,6 @@ plt.savefig(os.path.join(RUTA_FIGURAS, "matriz_mlp.png"), dpi=120, bbox_inches="
 plt.show()
 
 # %% Metricas
-# las mismas de los modelos clasicos para la tabla comparativa final
 print(classification_report(y_true, preds_totales, target_names=class_names, digits=3))
 
 fila = {
@@ -362,7 +354,7 @@ tabla.to_csv(os.path.join(RUTA_REPORTES, "metricas_mlp.csv"), index=False)
 print(tabla.to_string(index=False))
 
 # %% Prueba mas exigente: solo regiones candidatas
-# los parches de tejido verde (_s) son faciles; aqui solo se evaluan las manchas que encontro OpenCV (_c)
+# solo las manchas que encontro OpenCV (_c), sin los parches verdes
 candidatas = test["archivo"].str.contains("_c").values
 print("Regiones candidatas en prueba: ", candidatas.sum())
 print(f"MLP: accuracy {accuracy_score(y_true[candidatas], preds_totales[candidatas]):0.3f}  "
@@ -373,7 +365,6 @@ model.save(os.path.join(RUTA_MODELOS, "modelo_mlp.keras"))
 print("Guardado: ", "modelo_mlp.keras")
 
 # %% Prueba de carga del modelo guardado
-# asi lo usara el script de inferencia: escalador + modelo
 escalador_cargado = joblib.load(os.path.join(RUTA_MODELOS, "escalador_mlp.joblib"))
 modelo_cargado = keras.models.load_model(os.path.join(RUTA_MODELOS, "modelo_mlp.keras"))
 

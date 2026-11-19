@@ -10,9 +10,8 @@ Integrantes:
 - Jose Alejandro Rodriguez Rincones
 - Esteban Camilo Puello Diaz
 
-La CNN recibe los recortes de 64x64 (los pixeles), no las caracteristicas de OpenCV.
-Se parte de la CNN de las clases 7 y 8 (CIFAR-10): Data Augmentation, BatchNormalization,
-SpatialDropout2D, Dropout y EarlyStopping. Y va en One-Hot, por eso la perdida es categorical_crossentropy.
+Entrada: los recortes de 64x64, no las caracteristicas de OpenCV.
+Base: CNN de las clases 7 y 8 (CIFAR-10).
 """
 
 # %% Librerias
@@ -40,12 +39,12 @@ os.makedirs(RUTA_MODELOS, exist_ok=True)
 os.makedirs(RUTA_FIGURAS, exist_ok=True)
 
 # %% Cargar el DataFrame
-# de aqui salen la etiqueta de cada recorte y la division por hoja del notebook 02
+# etiqueta y division por hoja del notebook 02
 df = pd.read_csv(os.path.join(RUTA_PROCESSED, "dataset_regiones.csv"))
 print(df.shape)
 
 # %% Nombres de las clases
-# mismo orden del One-Hot del notebook 02: columna 0 = lesion, columna 1 = sana
+# columna 0 = lesion, columna 1 = sana
 class_names = ["lesion", "sana"]
 
 # %% Funcion para cargar los recortes
@@ -59,7 +58,6 @@ def cargar_recortes(tabla):
     return np.array(imagenes)
 
 # %% Crear datos de entrenamiento y testeo
-# la division por hoja viene del notebook 02
 train = df[df["conjunto"] == "train"].reset_index(drop=True)
 test = df[df["conjunto"] == "test"].reset_index(drop=True)
 
@@ -71,8 +69,7 @@ y_train = train[["Y_lesion", "Y_sana"]].values.astype("float32")
 y_test = test[["Y_lesion", "Y_sana"]].values.astype("float32")
 
 # %% Datos de validacion
-# en clase se valida con los datos de testeo; aqui se aparta el 20 % de las hojas de entrenamiento
-# (las mismas hojas que en el MLP) para que el testeo solo se use en la evaluacion final
+# 20 % de las hojas de entrenamiento para validar (las mismas del MLP)
 division = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=1)
 idx_train, idx_val = next(division.split(x_train, groups=train["hoja"]))
 
@@ -106,7 +103,6 @@ plt.tight_layout()
 plt.show()
 
 # %% Data Augmentation
-# las transformaciones no cambian la etiqueta: una lesion volteada o girada sigue siendo lesion
 data_augmentation = keras.Sequential([
     layers.RandomFlip("horizontal"),
     layers.RandomRotation(0.1),
@@ -118,7 +114,7 @@ data_augmentation = keras.Sequential([
     ])
 
 # %% Aquitectura CNN
-# la de las clases 7 y 8, con entrada de 64x64x3 y salida de 2 clases
+# entrada de 64x64x3 y salida de 2 clases
 def crear_modelo():
     model = keras.Sequential([
         keras.Input(shape=(64, 64, 3)),
@@ -158,7 +154,7 @@ def crear_modelo():
     ])
     return model
 
-# la CNN de la clase 6 (sin Data Augmentation, BatchNormalization ni Dropout) para comparar
+# CNN de la clase 6, sin regularizacion, para comparar
 def crear_modelo_simple():
     model = keras.Sequential([
         keras.Input(shape=(64, 64, 3)),
@@ -192,7 +188,7 @@ def crear_modelo_simple():
     return model
 
 # %% Funcion para las pruebas de hiperparametros
-# cada prueba cambia una sola cosa y se mide con los datos de validacion
+# cada prueba cambia una sola cosa
 pruebas = []
 
 def probar(grupo, nombre, model, learning_rate):
@@ -224,7 +220,6 @@ def probar(grupo, nombre, model, learning_rate):
     return history
 
 # %% Prueba 1: tasa de aprendizaje
-# como en la clase 5: con una tasa muy alta el modelo no aprende bien
 historias = {}
 for lr in [0.1, 0.01, 0.002]:
     keras.utils.set_random_seed(1)
@@ -259,7 +254,6 @@ h_sin = probar("regularizacion", "sin", crear_modelo_simple(), 0.002)
 h_con = historias["lr = 0.002"]
 pruebas.append({**pruebas[2], "prueba": "regularizacion", "valor": "con"})
 
-# sobreajuste: el loss de entrenamiento sigue bajando y el de validacion se estanca o sube
 plt.figure(figsize=(14, 6))
 for i, (titulo, history) in enumerate([("Sin regularizacion (CNN de la clase 6)", h_sin),
                                        ("Con Data Augmentation, BatchNormalization y Dropout", h_con)]):
@@ -352,7 +346,7 @@ probs = model.predict(x_test[indices],verbose=0)
 preds = np.argmax(probs,axis=1)
 confianza = probs.max(axis=1)
 
-# Y esta en One-Hot: la clase real es la columna con el 1
+# clase real desde el One-Hot
 reales = np.argmax(y_test[indices],axis=1)
 
 plt.figure(figsize=(14, 4))
@@ -398,7 +392,6 @@ plt.savefig(os.path.join(RUTA_FIGURAS, "matriz_cnn.png"), dpi=120, bbox_inches="
 plt.show()
 
 # %% Metricas
-# las mismas de los modelos clasicos y del MLP para la tabla comparativa final
 print(classification_report(y_true, preds_totales, target_names=class_names, digits=3))
 
 fila = {
@@ -414,7 +407,7 @@ tabla.to_csv(os.path.join(RUTA_REPORTES, "metricas_cnn.csv"), index=False)
 print(tabla.to_string(index=False))
 
 # %% Prueba mas exigente: solo regiones candidatas
-# los parches de tejido verde (_s) son faciles; aqui solo se evaluan las manchas que encontro OpenCV (_c)
+# solo las manchas que encontro OpenCV (_c), sin los parches verdes
 candidatas = test["archivo"].str.contains("_c").values
 print("Regiones candidatas en prueba: ", candidatas.sum())
 print(f"CNN: accuracy {accuracy_score(y_true[candidatas], preds_totales[candidatas]):0.3f}  "
@@ -425,7 +418,6 @@ model.save(os.path.join(RUTA_MODELOS, "modelo_cnn.keras"))
 print("Guardado: ", "modelo_cnn.keras")
 
 # %% Prueba de carga del modelo guardado
-# asi lo usara el script de inferencia: recorte de 64x64 en RGB dividido por 255
 modelo_cargado = keras.models.load_model(os.path.join(RUTA_MODELOS, "modelo_cnn.keras"))
 
 probs = modelo_cargado.predict(x_test[:5], verbose=0)

@@ -10,9 +10,7 @@ Integrantes:
 - Jose Alejandro Rodriguez Rincones
 - Esteban Camilo Puello Diaz
 
-No entrena nada: junta las metricas que guardaron los notebooks 03, 04 y 05 en reports/
-(todas calculadas sobre el mismo conjunto de prueba: 652 regiones de 59 hojas no vistas).
-Cada modelo se evaluo por separado (sin ensambles); aqui solo se ponen lado a lado.
+Junta las metricas guardadas por los notebooks 03, 04 y 05 (mismo conjunto de prueba).
 """
 
 # %% Librerias
@@ -31,7 +29,7 @@ clasicos = pd.read_csv(os.path.join(RUTA_REPORTES, "metricas_clasicos.csv"))
 mlp = pd.read_csv(os.path.join(RUTA_REPORTES, "metricas_mlp.csv"))
 cnn = pd.read_csv(os.path.join(RUTA_REPORTES, "metricas_cnn.csv"))
 
-# f1_validacion solo existe en los clasicos (GridSearchCV); no se usa en la comparacion
+# f1_validacion solo existe en los clasicos
 clasicos = clasicos.drop(columns=["f1_validacion"])
 
 tabla = pd.concat([clasicos, mlp, cnn], ignore_index=True)
@@ -47,11 +45,8 @@ tabla.insert(1, "tipo", tabla["modelo"].map(tipo))
 tabla.insert(2, "entrada", tabla["modelo"].map(entrada))
 
 # %% Prueba exigente: solo regiones candidatas
-# los parches de tejido verde (_s) son faciles; en la prueba del profesor solo se clasifican las
-# manchas que encuentra OpenCV (_c). 355 candidatas en prueba: 326 lesion y 29 sana.
-# Estos valores NO estan en ningun CSV: se copiaron de la salida de la celda
-# "Prueba mas exigente: solo regiones candidatas" de los notebooks 03, 04 y 05.
-# Si se reentrena algun modelo, hay que actualizarlos aqui.
+# valores copiados de la celda "solo regiones candidatas" de los notebooks 03, 04 y 05
+# (355 candidatas: 326 lesion y 29 sana)
 candidatas = {
     "SVM": (0.972, 0.912),
     "KNN": (0.963, 0.890),
@@ -64,7 +59,7 @@ tabla["accuracy_candidatas"] = tabla["modelo"].map(lambda m: candidatas[m][0])
 tabla["f1_macro_candidatas"] = tabla["modelo"].map(lambda m: candidatas[m][1])
 
 # %% Tabla comparativa final
-# ordenada por f1 macro en candidatas: es la metrica que mejor describe la prueba del profesor
+# ordenada por f1 macro en candidatas
 tabla = tabla.sort_values("f1_macro_candidatas", ascending=False).reset_index(drop=True)
 tabla.insert(0, "puesto", np.arange(1, len(tabla) + 1))
 tabla.to_csv(os.path.join(RUTA_REPORTES, "comparacion_modelos.csv"), index=False)
@@ -101,7 +96,6 @@ plt.savefig(os.path.join(RUTA_FIGURAS, "comparacion_6_modelos.png"), dpi=120, bb
 plt.show()
 
 # %% Grafica: prueba completa vs solo candidatas
-# muestra cuanto baja cada modelo cuando se quitan los parches faciles de tejido verde
 ancho = 0.35
 
 plt.figure(figsize=(14, 8))
@@ -125,7 +119,7 @@ plt.savefig(os.path.join(RUTA_FIGURAS, "comparacion_candidatas.png"), dpi=120, b
 plt.show()
 
 # %% Las 6 matrices de confusion juntas
-# se leen las figuras que guardaron los notebooks 03, 04 y 05 (mismo conjunto de prueba)
+# figuras guardadas por los notebooks 03, 04 y 05
 archivos = {"SVM": "svm", "KNN": "knn", "Arbol de decision": "arbol",
             "Regresion logistica": "logistica", "MLP": "mlp", "CNN": "cnn"}
 
